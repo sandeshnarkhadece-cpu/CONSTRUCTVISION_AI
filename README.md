@@ -1,29 +1,25 @@
-## ConstructVision AI — digital twin and project portfolio
+# Image-Based Concrete Crack Detection and Analytical Load Verification for Building Inspection
 
-ConstructVision is an evidence-first built-environment intelligence project. The default Streamlit experience is a portfolio landing page that introduces the project, philosophy, workflow, architecture and roadmap; the same app also contains the operational twin workspace.
+A streamlined, single-command **Streamlit** web application for preliminary building inspection. It combines image-based concrete crack detection, analytical structural load verification against hand calculations / STAAD.Pro, and dated inspection logging—built as a 3-person civil engineering capstone project (target completion: **March 12, 2027**).
 
-The API-first platform foundation lives in `api/`, `platform_core/`, and `workers/`. The existing `pages/` directory contains the evolving prototype modules.
+## Project Scope (3 Core Tabs)
 
-## Run locally
+1. **Crack Detection:** Upload a concrete photograph to detect surface cracks with bounding boxes and confidence scores using a lightweight trained model (YOLO / Roboflow), evaluated with measured Precision, Recall, mAP, and real-world campus photos.
+2. **Load Verification:** Enter basic structural frame or beam parameters and loads to compute preliminary screening values, compared directly against verified hand calculations / STAAD.Pro benchmarks (% error reported).
+3. **Inspection Log:** Record each inspected photo, detected defect status, load verification result, and timestamp into a downloadable CSV report for human engineering review.
 
-Run the platform API:
+## Repository Structure
 
-```powershell
-.\.venv\Scripts\uvicorn.exe api.main:app --reload --port 8000
-```
-
-Open `http://127.0.0.1:8000/docs` for the API contract. See `docs/PRODUCT_REBUILD.md` for the system design and delivery sequence.
-
-Run the portfolio and workspace:
-
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run main.py --server.address 127.0.0.1 --server.port 8501
-```
-
-Open `http://127.0.0.1:8501`.
-
-## Documentation
-
-- [Project abstract](docs/ABSTRACT.md)
-- [Full project report draft](docs/REPORT_DRAFT.md)
-- [Product rebuild architecture](docs/PRODUCT_REBUILD.md)
+```text
+CONSTRUCTVISION_AI/
+├── .streamlit/          # Streamlit theme and UI configuration
+├── assets/              # Logos and static media
+├── data/                # Sample images, campus test photos, and exported CSV logs
+├── docs/                # Project report draft and documentation
+├── models/              # Trained crack-detection model weights (.pt)
+├── modules/             # Load verification and crack-detection helper logic
+├── pages/               # Streamlit app tabs
+├── utils/               # Shared helper functions
+├── main.py              # Single application entry point
+├── requirements.txt     # Python dependencies
+└── README.md
