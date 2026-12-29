@@ -25,38 +25,44 @@ tab1, tab2, tab3 = st.tabs([
 
 # --- TAB 1: CRACK DETECTION ---
 with tab1:
-    st.subheader("Concrete Surface Crack Detection")
-    conf_threshold = st.slider(
-        "Confidence threshold",
-        min_value=0.10,
-        max_value=0.95,
-        value=0.25,
-        step=0.05,
-        help="Lower to catch more subtle cracks (higher recall); raise to reduce false alarms.",
-    )
-    uploaded_file = st.file_uploader(
-        "Upload a concrete wall, beam, or column photo",
-        type=["jpg", "jpeg", "png"],
-    )
+    # Top control bar in one compact row
+    ctrl_col1, ctrl_col2 = st.columns([2, 1])
+    with ctrl_col1:
+        uploaded_file = st.file_uploader(
+            "Upload a concrete wall, beam, or column photo",
+            type=["jpg", "jpeg", "png"],
+        )
+    with ctrl_col2:
+        conf_threshold = st.slider(
+            "Confidence threshold",
+            min_value=0.10,
+            max_value=0.95,
+            value=0.40,
+            step=0.05,
+            help="Higher values filter out weak false positives.",
+        )
+
     if uploaded_file is not None:
         image = Image.open(uploaded_file).convert("RGB")
         model_path = Path("models/best.pt")
 
         if model_path.exists():
             model = load_model(str(model_path))
-            results = model.predict(image, conf=conf_threshold)
+            results = model.predict(image, conf=conf_threshold, imgsz=640)
             result = results[0]
             annotated_rgb = result.plot()[:, :, ::-1]
             num_detections = len(result.boxes)
 
+            # Fixed compact width so both images fit in one desktop view
+            img_width = 480
             col1, col2 = st.columns(2)
             with col1:
-                st.image(image, caption="Uploaded Photo", use_container_width=True)
+                st.image(image, caption="Uploaded Photo", width=img_width)
             with col2:
                 st.image(
                     annotated_rgb,
                     caption=f"Detected Cracks: {num_detections}",
-                    use_container_width=True,
+                    width=img_width,
                 )
 
             if num_detections > 0:
@@ -66,14 +72,13 @@ with tab1:
                     cls_id = int(box.cls[0])
                     label = model.names.get(cls_id, f"class_{cls_id}")
                     rows.append({"#": idx, "Class": label, "Confidence": f"{conf * 100:.1f}%"})
-                st.dataframe(rows, use_container_width=True)
+                st.dataframe(rows, use_container_width=True, height=140)
             else:
                 st.info("No cracks detected above the current confidence threshold. Try lowering the slider.")
         else:
             st.error("Model file not found at models/best.pt")
     else:
         st.write("Upload an image above to run crack detection.")
-
 # --- TAB 2: LOAD VERIFICATION ---
 with tab2:
     st.subheader("Preliminary Analytical Load Verification (Simply Supported Beam)")
